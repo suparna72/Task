@@ -25,7 +25,7 @@ class SearchFragment : Fragment() {
     private val viewModel: SearchViewModel by viewModels()
     private val adapter = RepoAdapter { repo -> openDetail(repo) }
 
-    override fun onCreateView(
+  /*  override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
@@ -51,6 +51,69 @@ class SearchFragment : Fragment() {
                     adapter.setItems(list)
                 }
                 is NetworkResult.Error -> binding.tvStatus.text = result.message
+            }
+        }
+    }
+
+    private fun openDetail(repo: RepositoryDto) {
+        val intent = Intent(requireContext(), DetailActivity::class.java)
+        intent.putExtra("repo", repo)
+        startActivity(intent)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}*/
+  override fun onCreateView(
+      inflater: LayoutInflater, container: ViewGroup?,
+      savedInstanceState: Bundle?
+  ): View {
+      _binding = FragmentSearchBinding.inflate(inflater, container, false)
+      return binding.root
+  }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        setupRecyclerView()
+        setupSearchListener()
+        observeSearchResults()
+    }
+
+    private fun setupRecyclerView() {
+        binding.rvRepos.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvRepos.adapter = adapter
+    }
+
+    private fun setupSearchListener() {
+        binding.etSearch.doOnTextChanged { text, _, _, _ ->
+            viewModel.searchRepos(text.toString())
+        }
+    }
+
+    private fun observeSearchResults() {
+        viewModel.searchResult.asLiveData().observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is NetworkResult.Loading -> {
+                    binding.progressBar.visibility = View.VISIBLE
+                    binding.tvStatus.visibility = View.GONE
+                }
+                is NetworkResult.Success -> {
+                    binding.progressBar.visibility = View.GONE
+                    val list = result.data ?: emptyList()
+                    adapter.setItems(list)
+                    binding.tvStatus.apply {
+                        visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+                        text = if (list.isEmpty()) "No results found" else ""
+                    }
+                }
+                is NetworkResult.Error -> {
+                    binding.progressBar.visibility = View.GONE
+                    binding.tvStatus.apply {
+                        visibility = View.VISIBLE
+                        text = result.message
+                    }
+                }
             }
         }
     }
