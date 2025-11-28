@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">GitHub Explorer App</string>
+    <string name="search_repositories">  Search repositories...</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+
+    <!-- Light gray background to show placeholder circle -->
+    <solid android:color="#D9D9D9" />
+
+    <!-- Optional soft border -->
+    <stroke
+        android:width="1dp"
+        android:color="#BEBEBE" />
+
+    <!-- Proper size ratio so circular images wrap correctly -->
+    <size
+        android:width="50dp"
+        android:height="50dp" />
+</shape>
